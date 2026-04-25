@@ -31,6 +31,7 @@ import { GameDetail } from './screens/GameDetail';
 import { PickForLog } from './screens/PickForLog';
 import { LinkVideo } from './screens/LinkVideo';
 import { AddPlayer } from './screens/AddPlayer';
+import { Debug } from './screens/Debug';
 
 import type { Screen } from './types';
 
@@ -53,6 +54,7 @@ const screens: Record<Screen, () => JSX.Element> = {
   'all-teams':         () => <Stub label="All teams" />,
   'invite-coach':      () => <Stub label="Invite coach" />,
   'add-team':          () => <Stub label="Add team" />,
+  'debug':             () => <Debug />,
 };
 
 export function AdminApp() {
@@ -107,20 +109,24 @@ export function AdminApp() {
 function TabBar() {
   const role = useAdmin(s => s.role);
   const screen = useAdmin(s => s.screen);
+
+  const tabs = role === 'admin'
+    ? ['teams','games','players','debug']
+    : ['team','games','players'];
+
+  const current = screen === 'debug' ? 'debug'
+                : screen.startsWith('game') ? 'games'
+                : screen === 'players-list' || screen === 'player-card' || screen === 'player-edit' ? 'players'
+                : screen === 'all-teams' ? 'teams'
+                : 'team';
+
   const map = (n: string): Screen =>
     n === 'team' ? 'team-home' :
     n === 'games' ? 'games-list' :
     n === 'players' ? 'players-list' :
-    n === 'teams' ? 'all-teams' : 'team-home';
-
-  const tabs = role === 'admin'
-    ? ['teams','games','players','more']
-    : ['team','games','players'];
-
-  const current = screen.startsWith('game') ? 'games'
-                : screen === 'players-list' || screen === 'player-card' || screen === 'player-edit' ? 'players'
-                : screen === 'all-teams' ? 'teams'
-                : 'team';
+    n === 'teams' ? 'all-teams' :
+    n === 'debug' ? 'debug' as any :
+    'team-home';
 
   return (
     <nav className="tabbar" aria-label="Primary">

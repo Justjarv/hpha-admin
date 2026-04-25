@@ -51,7 +51,8 @@ export type Screen =
   | 'import-roster'
   | 'all-teams'
   | 'invite-coach'
-  | 'add-team';
+  | 'add-team'
+  | 'debug';
 
 export type SheetKind =
   | null
