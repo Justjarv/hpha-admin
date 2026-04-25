@@ -60,23 +60,33 @@ export function RosterDataProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
 
   // Hydrate from Supabase on mount + subscribe to realtime updates.
+  // Accepts BOTH the wrapped shape {data:{teams:...},updatedAt:...} and the
+  // unwrapped legacy shape {teams:...} that the original hutsonaaa.com used.
   useEffect(() => {
     let mounted = true;
+    const extract = (remote: any): RosterData | null => {
+      if (remote?.data?.teams) return remote.data;       // wrapped format (new admin writes)
+      if (remote?.teams)        return remote;            // legacy unwrapped format
+      return null;
+    };
     (async () => {
       try {
         const remote = await supabaseGet(STORAGE_KEY);
-        if (mounted && remote?.data) {
-          setData(remote.data);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data)); } catch {}
+        const parsed = extract(remote);
+        if (mounted && parsed) {
+          setData(parsed);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch {}
         }
       } finally {
         if (mounted) setLoaded(true);
       }
     })();
     const unsub = supabaseSubscribe(STORAGE_KEY, (remote: any) => {
-      if (!mounted || !remote?.data) return;
-      setData(remote.data);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data)); } catch {}
+      if (!mounted) return;
+      const parsed = extract(remote);
+      if (!parsed) return;
+      setData(parsed);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch {}
     });
     return () => { mounted = false; unsub(); };
   }, []);

@@ -31,17 +31,26 @@ export function useTeamGames() {
 
   useEffect(() => {
     let mounted = true;
+    // Accept both wrapped {data:{...},updatedAt:...} and unwrapped {team:[...]} shapes.
+    const extract = (remote: any): Record<string, TeamGame[]> | null => {
+      if (remote?.data && typeof remote.data === 'object') return remote.data;
+      if (remote && typeof remote === 'object' && !('updatedAt' in remote)) return remote;
+      return null;
+    };
     (async () => {
       const remote = await supabaseGet(STORAGE_KEY);
-      if (mounted && remote?.data) {
-        setGamesByTeam(remote.data);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data)); } catch {}
+      const parsed = extract(remote);
+      if (mounted && parsed) {
+        setGamesByTeam(parsed);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch {}
       }
     })();
     const unsub = supabaseSubscribe(STORAGE_KEY, (remote: any) => {
-      if (!mounted || !remote?.data) return;
-      setGamesByTeam(remote.data);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data)); } catch {}
+      if (!mounted) return;
+      const parsed = extract(remote);
+      if (!parsed) return;
+      setGamesByTeam(parsed);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch {}
     });
     return () => { mounted = false; unsub(); };
   }, []);

@@ -20,19 +20,27 @@ export function useTeamEvents() {
   // Hydrate from Supabase on mount + subscribe to remote changes.
   useEffect(() => {
     let mounted = true;
+    const extract = (remote: any): EventsMap | null => {
+      if (remote?.data && typeof remote.data === 'object') return remote.data;
+      if (remote && typeof remote === 'object' && !('updatedAt' in remote)) return remote;
+      return null;
+    };
     (async () => {
       try {
         const remote = await supabaseGet(SUPABASE_KEY);
-        if (mounted && remote?.data) {
-          setEventsByTeam(remote.data);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data));
+        const parsed = extract(remote);
+        if (mounted && parsed) {
+          setEventsByTeam(parsed);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         }
       } catch {}
     })();
     const unsub = supabaseSubscribe(SUPABASE_KEY, (remote: any) => {
-      if (!mounted || !remote?.data) return;
-      setEventsByTeam(remote.data);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data)); } catch {}
+      if (!mounted) return;
+      const parsed = extract(remote);
+      if (!parsed) return;
+      setEventsByTeam(parsed);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch {}
     });
     return () => { mounted = false; unsub?.(); };
   }, []);
