@@ -1,0 +1,160 @@
+/* admin/admin.css — locked tokens. Do not add Tailwind to admin screens. */
+:root {
+  --black:#000; --ink:#1B1B1B; --white:#FFF;
+  --yellow:#FAEB00; --blue:#3B6DAA; --cream:#FAF9F5;
+
+  --muted:#9A9A9A; --muted-dark:#6B6B6B;
+  --line:rgba(255,255,255,0.10);
+  --line-strong:rgba(255,255,255,0.18);
+  --surface:#141414; --surface-2:#0B0B0B;
+
+  --radius-sm:4px;
+  --radius:6px;
+  --radius-lg:8px;   /* never > 8px on data surfaces */
+  --radius-pill:999px; /* pills + segmented controls ONLY */
+
+  --tap:56px;        /* minimum Fitts-compliant tap */
+  --stepper:64px;    /* primary ± tap */
+
+  --font-display:"Big Shoulders Display",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+}
+
+/* reset within admin root */
+.admin * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.admin { background:var(--black); color:var(--white); font-family:var(--font-body);
+  font-size:16px; line-height:1.4; min-height:100dvh;
+  padding-env: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+
+.admin input, .admin textarea, .admin select {
+  font-size:16px; /* prevents iOS zoom */
+  background:var(--surface); color:var(--white);
+  border:1px solid var(--line-strong); border-radius:var(--radius);
+  padding:14px; width:100%;
+}
+
+/* typography */
+.admin h1,.admin h2,.admin h3 { font-family:var(--font-display); font-weight:900; letter-spacing:-0.01em; }
+.admin h2 { font-size:56px; line-height:0.95; }
+.admin h2 em { color:var(--yellow); font-style:normal; }
+.admin .eyebrow { font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); }
+
+/* buttons */
+.admin .btn {
+  min-height:var(--tap); padding:0 18px; border:1px solid var(--line-strong);
+  border-radius:var(--radius-lg); background:var(--surface); color:var(--white);
+  font-family:var(--font-display); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+}
+.admin .btn.primary { background:var(--yellow); color:var(--black); border-color:var(--yellow); }
+.admin .btn.danger  { background:transparent; color:#FF5A5A; border-color:rgba(255,90,90,0.45); }
+.admin .btn.full    { width:100%; }
+.admin .btn.ghost   { background:transparent; }
+
+/* pills + segmented — radius-pill OK here */
+.admin .pill { display:inline-flex; align-items:center; padding:4px 10px; border-radius:var(--radius-pill);
+  font-size:11px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase;
+  background:rgba(255,255,255,0.08); border:1px solid var(--line-strong); }
+.admin .pill.live { background:var(--yellow); color:var(--black); border-color:var(--yellow); }
+.admin .pill.warn { background:rgba(250,235,0,0.15); color:var(--yellow); border-color:rgba(250,235,0,0.35); }
+
+.admin .seg { display:flex; gap:6px; background:var(--surface); border:1px solid var(--line-strong);
+  border-radius:var(--radius-pill); padding:4px; }
+.admin .seg button { flex:1; min-height:40px; border:0; background:transparent; color:var(--muted);
+  border-radius:var(--radius-pill); font-weight:600; cursor:pointer; }
+.admin .seg button.on { background:var(--white); color:var(--black); }
+
+/* cards / rows */
+.admin .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg);
+  padding:14px; }
+.admin .game-row { display:grid; grid-template-columns:56px 1fr auto; gap:14px; align-items:center;
+  min-height:72px; padding:10px 14px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); cursor:pointer; }
+.admin .date-block { text-align:center; font-family:var(--font-display); }
+.admin .date-day   { font-weight:900; font-size:32px; line-height:1; color:var(--yellow); }
+.admin .date-mon   { font-weight:700; font-size:10px; letter-spacing:0.14em; color:var(--muted); }
+.admin .vs-line    { font-weight:700; font-size:17px; }
+.admin .meta       { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* player avatar — tight square hairline */
+.admin .player-avatar { width:56px; height:56px; border-radius:var(--radius-sm);
+  border:1px solid var(--yellow); background:var(--surface-2); display:grid; place-items:center;
+  font-family:var(--font-display); font-weight:900; font-size:18px; color:var(--yellow); }
+
+/* stepper — Log Stats */
+.admin .stepper { display:grid; grid-template-columns:var(--stepper) 1fr var(--stepper); gap:10px;
+  align-items:center; margin-top:8px; }
+.admin .stepper button { width:var(--stepper); height:var(--stepper); border-radius:var(--radius);
+  border:1px solid var(--line-strong); background:var(--surface); color:var(--white);
+  font-size:28px; font-weight:900; cursor:pointer; }
+.admin .stepper .val { font-family:var(--font-display); font-weight:900; font-size:56px;
+  text-align:center; }
+.admin .stepper.yellow .val { color:var(--yellow); }
+
+/* FAB — rectangle, tight */
+.admin .fab { position:fixed; right:16px; bottom:calc(72px + env(safe-area-inset-bottom));
+  width:var(--stepper); height:var(--stepper); border-radius:var(--radius-lg);
+  background:var(--yellow); color:var(--black); border:0; font-size:32px; font-weight:900;
+  box-shadow:0 10px 24px rgba(0,0,0,0.5); transition:transform 160ms ease, background 160ms ease;
+  cursor:pointer; z-index:30; }
+.admin .fab.open { transform:rotate(45deg); background:var(--white); }
+
+/* sheets */
+.admin .sheet-scrim { position:fixed; inset:0; background:rgba(0,0,0,0.6); opacity:0;
+  pointer-events:none; transition:opacity 180ms ease; z-index:40; }
+.admin .sheet-scrim.open { opacity:1; pointer-events:auto; }
+.admin .sheet { position:fixed; left:0; right:0; bottom:0; background:var(--ink);
+  border-top:1px solid var(--line-strong); border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  padding:12px 14px calc(24px + env(safe-area-inset-bottom)); max-height:88dvh; overflow:auto;
+  transform:translateY(100%); transition:transform 220ms cubic-bezier(0.2,0.8,0.2,1); z-index:41; }
+.admin .sheet.open { transform:translateY(0); }
+
+/* quick-create tiles */
+.admin .qc-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
+.admin .qc-tile { position:relative; min-height:112px; text-align:left; padding:14px;
+  border:1px solid var(--line-strong); border-radius:var(--radius-lg); background:var(--surface);
+  color:var(--white); cursor:pointer; display:flex; flex-direction:column; gap:10px; }
+.admin .qc-tile .qc-icon { width:36px; height:36px; border-radius:var(--radius-sm);
+  background:rgba(250,235,0,0.12); border:1px solid rgba(250,235,0,0.4);
+  display:grid; place-items:center; color:var(--yellow); }
+.admin .qc-tile .qc-label { font-family:var(--font-display); font-weight:900; font-size:18px; letter-spacing:0.02em; }
+.admin .qc-tile .qc-sub   { font-size:12px; color:var(--muted); }
+.admin .qc-context { position:absolute; top:10px; right:10px; font-size:9px; font-weight:800;
+  letter-spacing:0.08em; padding:3px 7px; border-radius:var(--radius-pill);
+  background:var(--yellow); color:var(--black); }
+
+/* draft banner */
+.admin .draft-banner { display:flex; align-items:center; gap:8px; padding:10px 12px;
+  background:rgba(250,235,0,0.08); border:1px solid rgba(250,235,0,0.35); color:var(--yellow);
+  border-radius:var(--radius); font-size:13px; font-weight:600; }
+
+/* toast */
+.admin .toast { position:fixed; left:16px; right:16px; bottom:calc(88px + env(safe-area-inset-bottom));
+  background:var(--white); color:var(--black); padding:12px 14px; border-radius:var(--radius-lg);
+  display:flex; align-items:center; gap:12px; transform:translateY(140%); opacity:0;
+  transition:transform 220ms ease, opacity 180ms ease; z-index:50;
+  box-shadow:0 16px 32px rgba(0,0,0,0.45); }
+.admin .toast.show { transform:translateY(0); opacity:1; }
+.admin .toast .undo { min-height:40px; padding:0 14px; border-radius:var(--radius); border:0;
+  background:var(--black); color:var(--white); font-weight:800; cursor:pointer; }
+
+/* layout helpers */
+.admin .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.admin .field { margin-top:12px; }
+.admin .field label { display:block; font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:6px; }
+.admin .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+.admin .card-stack > * + * { margin-top:8px; }
+.admin .pos-header { display:flex; justify-content:space-between; align-items:baseline;
+  margin:18px 0 8px; }
+.admin .pos-header h3 { font-family:var(--font-display); font-weight:700; font-size:14px;
+  text-transform:uppercase; letter-spacing:0.14em; color:var(--muted); }
+
+/* tabbar */
+.admin .tabbar { position:fixed; left:0; right:0; bottom:0; display:grid; grid-auto-flow:column;
+  grid-auto-columns:1fr; background:var(--surface-2); border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom); z-index:20; }
+.admin .tabbar button { min-height:var(--tap); background:transparent; border:0; color:var(--muted);
+  font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.admin .tabbar button.on { color:var(--yellow); }

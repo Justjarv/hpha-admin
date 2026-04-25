@@ -1,0 +1,148 @@
+// admin/AdminApp.tsx
+// Mount point for the coach-first admin. Drop into the existing React tree.
+// Route guard: only show when pathname starts with '/admin' (or whatever you prefer).
+//
+// Usage (in App.tsx):
+//   <RosterDataProvider>
+//     <Routes>
+//       <Route path="/admin/*" element={<AdminApp />} />
+//     </Routes>
+//   </RosterDataProvider>
+// ------------------------------------------------------------------
+import { useEffect, useState } from 'react';
+import './admin.css';
+import { useAdmin, adminStore } from './state/adminStore';
+import { loadInvite, clearInvite, type Invite } from './state/invites';
+
+import { Fab } from './components/Fab';
+import { QuickCreateSheet } from './components/QuickCreateSheet';
+import { Toast } from './components/Toast';
+
+import { SignIn } from './screens/SignIn';
+import { LogStats } from './screens/LogStats';
+import { Schedule } from './screens/Schedule';
+import { SchedulePractice } from './screens/SchedulePractice';
+// Remaining screens follow the same pattern — stub'd here until implemented:
+import { TeamHome } from './screens/TeamHome';
+import { PlayersList } from './screens/PlayersList';
+import { PlayerCard } from './screens/PlayerCard';
+import { GamesList } from './screens/GamesList';
+import { GameDetail } from './screens/GameDetail';
+import { PickForLog } from './screens/PickForLog';
+import { LinkVideo } from './screens/LinkVideo';
+import { AddPlayer } from './screens/AddPlayer';
+
+import type { Screen } from './types';
+
+const screens: Record<Screen, () => JSX.Element> = {
+  'team-home':         () => <TeamHome />,
+  'players-list':      () => <PlayersList />,
+  'player-card':       () => <PlayerCard />,
+  'schedule':          () => <Schedule />,
+  'schedule-practice': () => <SchedulePractice />,
+  'games-list':        () => <GamesList />,
+  'game-detail':       () => <GameDetail />,
+  'pick-for-log':      () => <PickForLog />,
+  'log-stats':         () => <LogStats />,
+  'link-video':        () => <LinkVideo />,
+  // Sprint 2 screens — stub until built:
+  'instat-upload':     () => <Stub label="InStat upload" />,
+  'player-edit':       () => <Stub label="Edit player" />,
+  'add-player':        () => <AddPlayer />,
+  'import-roster':     () => <Stub label="Import roster" />,
+  'all-teams':         () => <Stub label="All teams" />,
+  'invite-coach':      () => <Stub label="Invite coach" />,
+  'add-team':          () => <Stub label="Add team" />,
+};
+
+export function AdminApp() {
+  const [invite, setInvite] = useState<Invite | null>(() => loadInvite());
+  const screen = useAdmin(s => s.screen);
+  const Screen = screens[screen] ?? screens['team-home'];
+
+  // Seed role/team from invite on first mount.
+  useEffect(() => {
+    if (invite) {
+      adminStore.set({ role: invite.role, team: invite.team ?? '18U' });
+    }
+  }, []);
+
+  if (!invite) {
+    return (
+      <div className="admin">
+        <SignIn onSignedIn={() => setInvite(loadInvite())} />
+      </div>
+    );
+  }
+
+  // Edge-swipe-back gesture.
+  useEffect(() => {
+    let startX: number | null = null;
+    const onStart = (e: TouchEvent) => { startX = e.touches[0].clientX < 24 ? e.touches[0].clientX : null; };
+    const onEnd   = (e: TouchEvent) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (dx > 80) adminStore.goBack();
+      startX = null;
+    };
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchend',   onEnd,   { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', onStart);
+      document.removeEventListener('touchend',   onEnd);
+    };
+  }, []);
+
+  return (
+    <div className="admin">
+      <Screen />
+      <Fab />
+      <QuickCreateSheet />
+      <Toast />
+      <TabBar />
+    </div>
+  );
+}
+
+function TabBar() {
+  const role = useAdmin(s => s.role);
+  const screen = useAdmin(s => s.screen);
+  const map = (n: string): Screen =>
+    n === 'team' ? 'team-home' :
+    n === 'games' ? 'games-list' :
+    n === 'players' ? 'players-list' :
+    n === 'teams' ? 'all-teams' : 'team-home';
+
+  const tabs = role === 'admin'
+    ? ['teams','games','players','more']
+    : ['team','games','players'];
+
+  const current = screen.startsWith('game') ? 'games'
+                : screen === 'players-list' || screen === 'player-card' || screen === 'player-edit' ? 'players'
+                : screen === 'all-teams' ? 'teams'
+                : 'team';
+
+  return (
+    <nav className="tabbar" aria-label="Primary">
+      {tabs.map(t => (
+        <button
+          key={t}
+          className={current === t ? 'on' : ''}
+          onClick={() => adminStore.goTo(map(t))}
+        >
+          {t.toUpperCase()}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Stub({ label }: { label: string }) {
+  return (
+    <div style={{ padding:24, color:'var(--muted)', textAlign:'center' }}>
+      <div style={{ fontFamily:'var(--font-display)', fontWeight:900, fontSize:28, color:'var(--white)' }}>{label}</div>
+      <div style={{ marginTop:8 }}>Screen scaffolded — wire to the prototype equivalent in sprint 2.</div>
+      <button className="btn" style={{ marginTop:16 }} onClick={() => adminStore.goBack()}>Back</button>
+    </div>
+  );
+}
