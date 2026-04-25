@@ -64,11 +64,31 @@ export function AdminApp() {
   const Screen = screens[screen] ?? screens['team-home'];
   const { loaded } = useRosterData();
 
+  // ALL HOOKS MUST BE CALLED BEFORE ANY EARLY RETURNS — Rules of Hooks.
+
   // Seed role/team from invite on first mount.
   useEffect(() => {
     if (invite) {
       adminStore.set({ role: invite.role, team: invite.team ?? '18U' });
     }
+  }, []);
+
+  // Edge-swipe-back gesture.
+  useEffect(() => {
+    let startX: number | null = null;
+    const onStart = (e: TouchEvent) => { startX = e.touches[0].clientX < 24 ? e.touches[0].clientX : null; };
+    const onEnd   = (e: TouchEvent) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (dx > 80) adminStore.goBack();
+      startX = null;
+    };
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchend',   onEnd,   { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', onStart);
+      document.removeEventListener('touchend',   onEnd);
+    };
   }, []);
 
   if (!invite) {
@@ -94,24 +114,6 @@ export function AdminApp() {
       </div>
     );
   }
-
-  // Edge-swipe-back gesture.
-  useEffect(() => {
-    let startX: number | null = null;
-    const onStart = (e: TouchEvent) => { startX = e.touches[0].clientX < 24 ? e.touches[0].clientX : null; };
-    const onEnd   = (e: TouchEvent) => {
-      if (startX === null) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      if (dx > 80) adminStore.goBack();
-      startX = null;
-    };
-    document.addEventListener('touchstart', onStart, { passive: true });
-    document.addEventListener('touchend',   onEnd,   { passive: true });
-    return () => {
-      document.removeEventListener('touchstart', onStart);
-      document.removeEventListener('touchend',   onEnd);
-    };
-  }, []);
 
   return (
     <div className="admin">
