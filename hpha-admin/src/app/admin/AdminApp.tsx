@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import './admin.css';
 import { useAdmin, adminStore } from './state/adminStore';
 import { loadInvite, clearInvite, type Invite } from './state/invites';
+import { useRosterData } from '../components/RosterDataContext';
 
 import { Fab } from './components/Fab';
 import { QuickCreateSheet } from './components/QuickCreateSheet';
@@ -61,6 +62,7 @@ export function AdminApp() {
   const [invite, setInvite] = useState<Invite | null>(() => loadInvite());
   const screen = useAdmin(s => s.screen);
   const Screen = screens[screen] ?? screens['team-home'];
+  const { loaded } = useRosterData();
 
   // Seed role/team from invite on first mount.
   useEffect(() => {
@@ -73,6 +75,22 @@ export function AdminApp() {
     return (
       <div className="admin">
         <SignIn onSignedIn={() => setInvite(loadInvite())} />
+      </div>
+    );
+  }
+
+  // Block all admin screens (and therefore all write operations) until Supabase
+  // data has hydrated. Prevents the catastrophic race where empty defaultData
+  // gets written over real roster data.
+  if (!loaded) {
+    return (
+      <div className="admin" style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', minHeight:'100dvh', padding:24 }}>
+        <div style={{ fontFamily:'var(--font-display)', fontWeight:900, fontSize:36, color:'var(--yellow)' }}>
+          HPHA
+        </div>
+        <div style={{ marginTop:16, color:'var(--muted)', fontSize:13, letterSpacing:'0.08em', textTransform:'uppercase' }}>
+          Loading roster…
+        </div>
       </div>
     );
   }

@@ -15,7 +15,7 @@ function groupFor(pos: string): Player['positionGroup'] {
 
 export function AddPlayer() {
   const team = useAdmin(s => s.team);
-  const { data, setData, saveData } = useRosterData();
+  const { data, setData, saveData, loaded } = useRosterData();
   const [draft, setDraft] = useState({
     name: '',
     number: '',
@@ -29,6 +29,7 @@ export function AddPlayer() {
   const set = (patch: Partial<typeof draft>) => setDraft(d => ({ ...d, ...patch }));
 
   const submit = () => {
+    if (!loaded) { alert('Roster still loading from Supabase. Please wait a moment and try again.'); return; }
     if (!draft.name.trim()) { alert('Player name required'); return; }
     if (!draft.number.trim()) { alert('Jersey number required'); return; }
 

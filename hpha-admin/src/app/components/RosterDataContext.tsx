@@ -39,7 +39,15 @@ const defaultData: RosterData = {
   },
 };
 
-interface Ctx { data: RosterData; setData: (n: RosterData) => void; saveData: (n?: RosterData) => Promise<boolean>; }
+interface Ctx {
+  data: RosterData;
+  setData: (n: RosterData) => void;
+  /** Saves to Supabase. WARNING: refuses to write if data hasn't been hydrated yet —
+   *  prevents the race where empty defaultData overwrites real data. Returns false on refusal. */
+  saveData: (n?: RosterData) => Promise<boolean>;
+  /** True after the first Supabase fetch resolves. Writes are blocked until this flips. */
+  loaded: boolean;
+}
 const RosterContext = createContext<Ctx | null>(null);
 
 export function RosterDataProvider({ children }: { children: ReactNode }) {
@@ -49,15 +57,20 @@ export function RosterDataProvider({ children }: { children: ReactNode }) {
       return raw ? JSON.parse(raw) : defaultData;
     } catch { return defaultData; }
   });
+  const [loaded, setLoaded] = useState(false);
 
   // Hydrate from Supabase on mount + subscribe to realtime updates.
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const remote = await supabaseGet(STORAGE_KEY);
-      if (mounted && remote?.data) {
-        setData(remote.data);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data)); } catch {}
+      try {
+        const remote = await supabaseGet(STORAGE_KEY);
+        if (mounted && remote?.data) {
+          setData(remote.data);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data)); } catch {}
+        }
+      } finally {
+        if (mounted) setLoaded(true);
       }
     })();
     const unsub = supabaseSubscribe(STORAGE_KEY, (remote: any) => {
@@ -68,14 +81,18 @@ export function RosterDataProvider({ children }: { children: ReactNode }) {
     return () => { mounted = false; unsub(); };
   }, []);
 
-  const saveData = async (next?: RosterData) => {
+  const saveData = async (next?: RosterData): Promise<boolean> => {
+    if (!loaded) {
+      console.warn('[saveData] BLOCKED — data not yet hydrated from Supabase. Refusing to write to prevent overwriting real data with empty defaults.');
+      return false;
+    }
     const payload = next ?? data;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
     return supabaseSet(STORAGE_KEY, { data: payload, updatedAt: Date.now() });
   };
 
   return (
-    <RosterContext.Provider value={{ data, setData, saveData }}>
+    <RosterContext.Provider value={{ data, setData, saveData, loaded }}>
       {children}
     </RosterContext.Provider>
   );
